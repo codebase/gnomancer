@@ -15,7 +15,7 @@ gnomancer is MIT licensed. It downloads or depends on the following, each under 
 | 1000 Genomes allele frequencies (via Ensembl) | "how common" column | open data (Fort Lauderdale principles) | https://www.internationalgenome.org |
 | rCRS NC_012920.1 | mitochondrial reference | public domain (NCBI) | https://www.ncbi.nlm.nih.gov/nuccore/NC_012920.1 |
 | reportlab | pharmacist card PDF | BSD | https://www.reportlab.com/opensource/ |
-| samtools, bcftools, htslib | reading BAM/CRAM, pileups (whole-genome mode) | MIT/Expat | https://www.htslib.org |
+| samtools, bcftools, htslib | reading BAM/CRAM, pileups, consequence prediction with `bcftools csq` (whole-genome mode) | MIT/Expat | https://www.htslib.org |
 | ExpansionHunter | repeat-expansion sizing | see upstream (bioconda build of v5.0.0) | https://github.com/Illumina/ExpansionHunter |
 | stranger | repeat catalog and normal / disease thresholds | MIT | https://github.com/Clinical-Genomics/stranger |
 | PyPGx and pypgx-bundle | CYP2D6 from read depth | MIT | https://github.com/sbslee/pypgx |
@@ -24,6 +24,7 @@ gnomancer is MIT licensed. It downloads or depends on the following, each under 
 | SMNCopyNumberCaller | SMN1/SMN2 copy number | PolyForm Strict 1.0.0 (non-commercial use; installed by the user's own setup, not redistributed) | https://github.com/Illumina/SMNCopyNumberCaller |
 | GRCh38 analysis set | reference genome | public domain (UCSC / GRC) | https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/analysisSet/ |
 | GENCODE | gene coordinates for the HLA index | open (EMBL-EBI terms) | https://www.gencodegenes.org |
+| Ensembl gene models (release 113) | transcript coordinates for consequence prediction (downloaded by `setup --wgs`) | Apache-2.0 / no restrictions on data (EMBL-EBI terms) | https://www.ensembl.org |
 | ClinGen dosage sensitivity | which genes and regions are copy-number sensitive (bundled as `data/dosage_genes.tsv`) | CC0 | https://dosage.clinicalgenome.org |
 | ACMG SF v3.3 gene list | medically actionable genes (bundled as `data/acmg_sf.tsv`) | published list; Genet Med 2025;27:101454 | https://www.acmg.net |
 | PGS Catalog scores | polygenic score variants and weights (bundled under `data/pgs/`, each with its citation) | per score; only scores under the Catalog's default terms are bundled | https://www.pgscatalog.org |

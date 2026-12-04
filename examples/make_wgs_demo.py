@@ -74,6 +74,16 @@ def reserved_positions() -> dict:
     return out
 
 
+def reserved_spans() -> dict:
+    """chrom -> [(start, end)] of the ACMG actionable genes. A random base inside one can land on a splice site or make
+    a stop codon, which the scan for unclassified truncating variants would rightly report."""
+    import sys
+    sys.path.insert(0, str(ROOT))
+    from gnomancer import clinvar, sv
+    acmg = set(clinvar.acmg_genes())
+    return {c: [(s - 5000, e + 5000) for s, e, name, *_ in v if name in acmg] for c, v in sv.load_genes(38).items()}
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("out")
@@ -89,6 +99,7 @@ def main() -> None:
     for chrom, pos, *rest in PLANTED:
         planted.setdefault(chrom, {})[pos] = rest
     avoid = reserved_positions()
+    spans = reserved_spans()
     opener = gzip.open if a.out.endswith(".gz") else open
     with opener(a.out, "wt") as f:
         f.write("##fileformat=VCFv4.2\n##source=gnomancer synthetic whole genome (examples/make_wgs_demo.py)\n##reference=GRCh38\n")
@@ -107,6 +118,7 @@ def main() -> None:
             positions = set(rnd.sample(range(100_000, LENGTHS[chrom] - 100_000), n))
             positions -= set(planted.get(chrom, {}))
             positions -= avoid.get(chrom, set())
+            positions = {p for p in positions if not any(s <= p <= e for s, e in spans.get(chrom, ()))}
             rows = sorted(positions | set(planted.get(chrom, {})))
             haploid = male and chrom == "Y"
             last_end = 0

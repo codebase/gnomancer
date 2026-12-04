@@ -67,7 +67,8 @@ def _cli(args: list[str]) -> subprocess.CompletedProcess:
 
 @server.tool()
 def analyze(path: str, out_dir: str | None = None, ancestry: bool = False, fast: bool = False,
-            sv: str | None = None, cnv: str | None = None, bam: str | None = None, callers: str = "all") -> dict:
+            sv: str | None = None, cnv: str | None = None, bam: str | None = None, callers: str = "all",
+            genes: str | None = None) -> dict:
     """Run gnomancer on a raw DNA file (AncestryDNA, 23andMe, MyHeritage, FamilyTreeDNA, LivingDNA, VCF; .zip OK).
     Takes one to three minutes; the very first run also downloads ~250 MB of open-source tools and references (a few
     minutes), automatically. fast=True skips Yleaf, ClinVar and PharmCAT. Returns the output directory, report paths
@@ -78,7 +79,12 @@ def analyze(path: str, out_dir: str | None = None, ancestry: bool = False, fast:
     and `cnv` if the user has them (Sequencing.com delivers both), and the aligned reads (BAM or CRAM) as `bam`.
     With `bam`, gnomancer checks coverage, confirms every position the VCF is silent about, reads the Y lineage and
     mitochondrial heteroplasmy from the reads, and runs the read-level callers named in `callers` (comma-separated from
-    repeats, cyp2d6, hla, smn; 'all' or 'none'). Those need `gnomancer setup --wgs` once and add about five minutes."""
+    repeats, cyp2d6, hla, smn; 'all' or 'none'). Those need `gnomancer setup --wgs` once and add about five minutes.
+
+    `genes` (comma-separated symbols, e.g. "HFE,HJV,HAMP,TFR2,SLC40A1") adds a full listing of the variants the sample
+    carries in those genes: everything that changes the protein or has a non-benign ClinVar record, uncertain ones
+    included. Use it when the user has a condition or family history that points at specific genes; the default report
+    lists only variants ClinVar already calls pathogenic, plus unclassified truncating variants in the ACMG genes."""
     inp = Path(path).expanduser()
     if not inp.exists():
         raise ValueError(f"file not found: {inp}")
@@ -92,6 +98,8 @@ def analyze(path: str, out_dir: str | None = None, ancestry: bool = False, fast:
         args += ["--no-yleaf", "--no-clinvar", "--no-pharmcat"]
     if bam:
         args += ["--callers", callers]
+    if genes:
+        args += ["--genes", genes]
     for flag, extra in (("--sv", sv), ("--cnv", cnv), ("--bam", bam)):
         if extra:
             ep = Path(extra).expanduser()

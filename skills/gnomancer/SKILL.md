@@ -42,6 +42,12 @@ A sequencing VCF or gVCF (whole genome or exome) is detected automatically and r
   `--sv sv.vcf.gz --cnv cnv.vcf.gz --bam genome.bam` (MCP: the `sv`, `cnv` and `bam` arguments of `analyze`). The BAM or CRAM
   adds repeat expansions, CYP2D6, HLA types, SMN1 copy number and mitochondrial heteroplasmy, and needs
   `gnomancer setup --wgs` once (about 2.5 GB). Sequencing.com provides the BAM only on request; tell the user to ask for it.
+- If the user mentions a diagnosis, a symptom under investigation or a family history that points at particular genes,
+  pass those genes: `--genes HFE,HJV,HAMP,TFR2,SLC40A1` (MCP: `genes`). The default report lists only variants ClinVar
+  already calls pathogenic; `--genes` lists everything protein-changing or ClinVar-noted in those genes, uncertain ones
+  included. Most rows are harmless: present them as material for the clinician, never as findings.
+- The "Unclassified truncating variants" section holds predictions from the DNA sequence that no laboratory has assessed.
+  Call each one a candidate for a clinical geneticist to review, and repeat the row's own caveats.
 - If they only have FASTQ, say that gnomancer does not align or call variants.
 - A whole genome is far more complete than an array but is still research-grade. A finding in an actionable gene, a
   repeat expansion, a structural variant or a CYP2D6/HLA/SMN1 result is a reason to get the clinical test the report

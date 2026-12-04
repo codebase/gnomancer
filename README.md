@@ -45,9 +45,11 @@ A sequencing VCF (or gVCF) is read natively: every variant, insertions and delet
 ```bash
 gnomancer genome.vcf.gz                                               # about a minute
 gnomancer genome.vcf.gz --sv sv.vcf.gz --cnv cnv.vcf.gz --bam genome.bam   # after `gnomancer setup --wgs`
+gnomancer genome.vcf.gz --genes HFE,HJV,HAMP,TFR2,SLC40A1                  # everything you carry in genes you name
 ```
 
 - **From the VCF:** a ClinVar scan of all four to five million variants with the 84 ACMG actionable genes set apart, PharmCAT on every defining position, the mtDNA haplogroup from the full mitochondrial sequence, the Y haplogroup, and polygenic scores placed against 1000 Genomes.
+- **Beyond ClinVar:** rare protein-truncating variants that nobody has classified yet, in the actionable genes, listed as candidates for review; and with `--genes`, every protein-changing or ClinVar-noted variant in the genes you name, uncertain ones included.
 - **From the vendor's SV and CNV files:** deletions and duplications checked against the genes where copy number matters.
 - **From the BAM or CRAM:** repeat expansions (ExpansionHunter), CYP2D6 with deletions and duplications (PyPGx), HLA types (T1K), SMN1 copy number, low-level mitochondrial heteroplasmy, and a check in the reads of every position the VCF is silent about.
 

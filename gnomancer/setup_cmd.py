@@ -185,7 +185,10 @@ def setup_wgs(reference: bool = True) -> None:
             print("  reference GRCh38: ready")
         except Exception as e:  # noqa: BLE001
             print(f"  reference GRCh38: FAILED ({e})", file=sys.stderr)
-    for label, fn in (("PyPGx data bundle", wgstools.fetch_pypgx_bundle), ("HLA index", wgstools.build_t1k_index)):
+    def gene_models():
+        from . import genescan
+        genescan.fetch_annotation(38, quiet=True)
+    for label, fn in (("gene models (Ensembl)", gene_models), ("PyPGx data bundle", wgstools.fetch_pypgx_bundle), ("HLA index", wgstools.build_t1k_index)):
         try:
             fn()
             print(f"  {label}: ready")

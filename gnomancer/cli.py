@@ -83,6 +83,9 @@ def main(argv=None):
     ap.add_argument("--mito", default=None, metavar="VCF", help="with a sequencing VCF: the vendor's mitochondrial heteroplasmy VCF, if you have it and no BAM")
     ap.add_argument("--callers", default="all", metavar="LIST", help="with --bam: which read-level callers to run, comma-separated from "
                     "repeats,cyp2d6,hla,smn (default all that are installed; 'none' to skip). Together they add about five minutes on a 30x genome")
+    ap.add_argument("--genes", default=None, metavar="LIST", help="with a sequencing VCF: gene symbols, comma-separated (e.g. HFE,HJV,HAMP); lists every "
+                    "protein-changing or ClinVar-noted variant you carry in them, uncertain ones included (needs `gnomancer setup --wgs`)")
+    ap.add_argument("--no-genescan", action="store_true", help="sequencing input: skip the scan for unclassified truncating variants in the actionable genes")
     ap.add_argument("--build", type=int, choices=(37, 38), default=None, help="genome build of a sequencing VCF, if its header does not say")
     ap.add_argument("--version", action="version", version=__version__)
     a = ap.parse_args(argv)
@@ -240,6 +243,30 @@ def main(argv=None):
             more["sv"] = sv_mod.analyze(a.sv + a.cnv, loaded.build, qc["sex_inferred"], out)
             sections.append(more["sv"]["section"])
 
+    requested = [g for g in (a.genes or "").replace(";", ",").split(",") if g.strip()]
+    if requested and not seq:
+        loaded.notes.append("--genes is read only with a sequencing VCF; it was ignored.")
+    elif seq and (requested or not a.no_genescan):
+        from . import genescan
+        from . import wgstools as _wt
+        ready = bool(_wt.reference(loaded.build) and _wt.tool_bin("bcftools"))
+        if ready and not genescan.have_annotation(loaded.build) and not a.no_setup:
+            try:
+                genescan.fetch_annotation(loaded.build)
+            except Exception as e:  # noqa: BLE001
+                print(f"      could not fetch the gene models ({e})", file=sys.stderr)
+        if ready or requested:
+            print(f"[{_step()}] unclassified variants in {'the actionable genes' + (' and ' if requested else '') if not a.no_genescan else ''}"
+                  f"{', '.join(requested) if requested else ''} ...", file=sys.stderr)
+            more["genes"] = genescan.scan(inp, sn, loaded.build, requested, out)
+            if more["genes"]["available"]:
+                if a.no_genescan:
+                    more["genes"]["sections"] = [x for x in more["genes"]["sections"] if x["id"] != "unclassified"]
+                    more["genes"]["candidates"] = [c for c in more["genes"]["candidates"] if c["requested"]]
+                sections += more["genes"]["sections"]
+            else:
+                loaded.notes.append(f"The gene scan was not run: {more['genes']['error']}")
+
     for name, _, _ in (callers_mod.ALL if called else ()):
         r = called.get(name)
         if r and r.get("section"):
@@ -265,6 +292,10 @@ def main(argv=None):
             notable, reassuring = bullets(called[name])
             glance["notable"] += notable
             glance["reassuring"] += reassuring
+    if "genes" in more:
+        notable, reassuring = genescan.bullets(more["genes"])
+        glance["notable"] += notable
+        glance["reassuring"] += reassuring
     if "pgs" in more:
         notable, reassuring = pgs_mod.bullets(more["pgs"])
         glance["notable"] += notable
@@ -294,6 +325,8 @@ def main(argv=None):
                    structural=({**more["sv"]["stats"], "findings": more["sv"]["findings"].drop(columns=["rank"]).to_dict("records") if not more["sv"]["findings"].empty else []}
                                if "sv" in more else None),
                    callers={k: {kk: vv for kk, vv in v.items() if kk != "section"} for k, v in called.items()},
+                   gene_scan=(dict(genes_scanned=more["genes"]["genes_scanned"], requested=more["genes"]["requested"], missing=more["genes"]["missing"],
+                                   error=more["genes"]["error"], candidates=more["genes"]["candidates"]) if "genes" in more else None),
                    polygenic=({k: v for k, v in more["pgs"].items() if k != "section"} if "pgs" in more else None),
                    sections=[dict(id=x["id"], title=x["title"], text=x.get("text"), columns=x.get("columns"), rows=x.get("rows"), notes=x.get("notes")) for x in sections],
                    clinvar=dict(sites_in_clinvar=cv.get("sites_in_clinvar"), pathogenic_sites_typed=cv.get("pathogenic_sites_typed"),

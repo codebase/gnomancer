@@ -1,19 +1,19 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.gnomancer/gnomancer",
-  "description": "Local raw DNA analysis: haplogroups, traits, ClinVar, pharmacogenomics. Nothing is uploaded.",
+  "description": "Local DNA analysis for array files and whole genomes: ClinVar, pharmacogenomics, haplogroups, traits.",
   "title": "gnomancer",
   "websiteUrl": "https://gnomancer.com",
   "repository": {
     "url": "https://github.com/codebase/gnomancer",
     "source": "github"
   },
-  "version": "0.6.0",
+  "version": "0.7.0",
   "packages": [
     {
       "registryType": "pypi",
       "identifier": "gnomancer",
-      "version": "0.6.0",
+      "version": "0.7.0",
       "transport": {
         "type": "stdio"
       },

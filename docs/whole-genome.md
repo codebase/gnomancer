@@ -8,6 +8,7 @@ alleles, per-call evidence, and the difference between "matches the reference" a
 gnomancer genome.vcf.gz                                          # the VCF alone: about a minute
 gnomancer genome.vcf.gz --sv genome.sv.vcf.gz --cnv genome.cnv.vcf.gz
 gnomancer genome.vcf.gz --bam genome.bam                         # adds the read-level analyses below: about five minutes in all
+gnomancer genome.vcf.gz --genes HFE,HJV,HAMP,TFR2,SLC40A1        # a full listing for genes you name
 ```
 
 The file type is detected from its contents; there is no separate command.
@@ -17,6 +18,7 @@ The file type is detected from its contents; there is no separate command.
 | You have | You get |
 |---|---|
 | The VCF | Quality summary, runs of homozygosity, the marker panel, combined readings, a ClinVar scan of every variant (indels included) with the 84 ACMG actionable genes set apart, PharmCAT on every defining position, mtDNA haplogroup from the whole mitochondrial sequence, Y haplogroup, population estimate, polygenic scores |
+| The VCF, after `gnomancer setup --wgs` | A scan of the ACMG actionable genes for rare protein-truncating variants ClinVar has not classified; with `--genes`, every protein-changing or ClinVar-noted variant in the genes you name |
 | A gVCF instead of a VCF | The same, with every "reference" genotype observed in the file's reference blocks instead of inferred |
 | `--sv`, `--cnv` | The vendor's structural-variant and copy-number calls checked against ClinGen's dosage-sensitive genes and recurrent regions, the ACMG genes, and a few drug and carrier genes |
 | `--bam` (BAM or CRAM) | Depth and sex from the reads, every named position the VCF is silent about confirmed in the reads, Y haplogroup read marker by marker, low-level mitochondrial heteroplasmy, and the four callers below |
@@ -41,7 +43,7 @@ gnomancer setup --wgs
 
 This builds isolated conda environments under `~/.gnomancer` (samtools, bcftools and the four callers; an existing
 conda, mamba or micromamba is used, otherwise micromamba is downloaded there), fetches the GRCh38 reference genome
-(950 MB download, 3.1 GB unpacked), PyPGx's data bundle and the HLA index. About 2.5 GB to download and 6 GB on disk.
+(950 MB download, 3.1 GB unpacked), Ensembl's gene models (50 MB), PyPGx's data bundle and the HLA index. About 2.5 GB to download and 6 GB on disk.
 Nothing is installed system-wide. A caller that has no build for your platform is skipped and the report lists
 its topic under "what this file cannot tell you" instead.
 
@@ -94,8 +96,39 @@ pathogenic are grouped by what they mean:
 Two pathogenic variants in one gene are flagged, with their phase when the VCF provides one. A typical genome shows
 one to three solid findings, nearly all of them carrier states.
 
-Not covered: variants ClinVar has not classified, multi-nucleotide changes that callers split into separate SNVs, and
+Not covered: variants ClinVar has not classified (see the next section for the part of those that can be read from the sequence), multi-nucleotide changes that callers split into separate SNVs, and
 structural variants (use `--sv` / `--cnv`).
+
+## Variants ClinVar has not classified
+
+The ClinVar scan can only report what someone has already classified. Two additions look past it. Both need
+`gnomancer setup --wgs` (they use bcftools, the reference genome and Ensembl's gene models) and take a few seconds.
+
+**Unclassified truncating variants** (runs by default; `--no-genescan` turns it off). In the 84 ACMG actionable genes,
+gnomancer predicts the consequence of each variant with `bcftools csq` and lists the ones that would stop the protein
+early (nonsense, frameshift, a broken splice donor or acceptor, a lost start codon), provided ClinVar does not already
+call the variant pathogenic (then it is in the ClinVar section) or benign, and its frequency, where ClinVar records
+one, is under 1%. Each row says what a disabled copy would mean for that gene: a carrier state for a recessive gene,
+an established cause of a condition where ClinGen rates loss of one copy that way, or probably nothing where disease
+in that gene comes from other kinds of change. These are candidates for a clinical geneticist to look at, not
+results: no laboratory has assessed them, and many turn out harmless or artefactual. A heterozygous candidate is
+called well supported only if 30-70% of reads carry it and genotype quality is at least 30, stricter than the
+general gates, and an insertion or deletion inside a run of six or more identical bases is marked as a likely
+miscount. Most genomes have none.
+
+**`--genes HFE,HJV,...`** (up to 200 symbols). For someone with a diagnosis, a symptom or a family history that
+points at particular genes, the useful question is not "what is known to be pathogenic" but "what do I carry there
+at all". The section lists every variant in the named genes that changes the protein, sits at a splice site, or has
+a ClinVar record, unless ClinVar calls it benign: variants of uncertain significance, conflicting classifications
+and ones ClinVar has never seen are all shown, with the call evidence and ClinVar's frequency. The rest are counted,
+and all of them are written to `gene-variants.tsv`. Most rows in such a list are harmless; it is material for a
+clinician who is already investigating, not a screen.
+
+Limits of both: one transcript per gene (Ensembl canonical / MANE Select), so a variant that matters only in another
+transcript is annotated by what it does to the main one; missense variants are listed but not judged; deletions or
+duplications of exons are invisible here (use `--sv` / `--cnv`); and frequency is unknown for variants ClinVar does
+not list, because looking one up online would send part of the genome to someone else's server. The idea of scanning
+for unclassified truncating variants follows [wgs-report](https://github.com/cnrowley/wgs-report).
 
 ## Polygenic scores
 

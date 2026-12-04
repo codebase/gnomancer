@@ -9,7 +9,7 @@ gnomancer --version
 
 # sequencing VCF or gVCF (detected automatically); see whole-genome.md
 gnomancer GENOME.vcf.gz [--sv SV.vcf.gz] [--cnv CNV.vcf.gz] [--bam READS.bam|.cram] [--callers repeats,cyp2d6,hla,smn|none]
-          [--build 37|38] [--no-ancestry] [--no-pgs]
+          [--genes HFE,HJV,...] [--no-genescan] [--build 37|38] [--no-ancestry] [--no-pgs]
 gnomancer setup --wgs [--no-reference]
 ```
 
