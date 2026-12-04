@@ -1,7 +1,7 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.gnomancer/gnomancer",
-  "description": "Local DNA analysis for array files and whole genomes: ClinVar, pharmacogenomics, haplogroups, traits.",
+  "description": "Local DNA analysis for arrays and whole genomes: ClinVar, pharmacogenomics, haplogroups, traits.",
   "title": "gnomancer",
   "websiteUrl": "https://gnomancer.com",
   "repository": {
